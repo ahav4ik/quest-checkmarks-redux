@@ -1,0 +1,20 @@
+Quest Checkmarks Redux
+Copyright (C) 2026 ahav4ik
+Developed with OpenAI Codex assistance.
+
+This program is free software: you can redistribute it and/or modify it
+under the terms of the GNU General Public License as published by the
+Free Software Foundation, version 3 of the License.
+
+This program is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See LICENSE.
+
+Required independent project: All Quests Checkmarks
+Author: danx91 (ZGFueDkx)
+Copyright (C) 2025 danx91
+https://github.com/danx91/AllQuestsCheckmarks
+License: GNU GPLv3. Install separately; not included in this package.
+
+Optional integration: Interface10 / Interface11Backport by Grifm0le.
+Compatibility hooks only; no third-party plugin binaries are bundled.
