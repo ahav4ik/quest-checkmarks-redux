@@ -11,11 +11,14 @@ Customize quest checkmarks with five icon packs, independent status styles, live
 - Select Original separately for every category.
 - Texture resolution from 1.0x to 10.0x, preserving the icon's screen size.
 - Live F12 changes and bounded horizontal/vertical item badge offsets.
+- English settings by default, with a live English / Русский language selector. Translated sections, labels, tooltips and pack/style choices.
 - Trader completion marks and optional replacement of existing FiR badges on current and follow-up quest rewards.
 
 All Quests Checkmarks decides which status applies and which items are needed. Redux customizes the visual result. Item status colors remain controlled by AQC.
 
-**At 1.0x the original texture is used. Select a resolution above 1.0x for new packs.** F12 setting labels are currently Russian; an English label guide is included in the README.
+**At 1.0x the original texture is used. Select a resolution above 1.0x for new packs.**
+
+To change language, open **F12 → ahav4ik-QuestCheckmarksRedux → 00 General / Общие → Language / Язык** and choose **English** or **Русский**. English is the default. Language changes apply without restarting the game. Existing 1.4.0 settings are preserved.
 
 ### Install
 

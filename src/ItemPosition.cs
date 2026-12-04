@@ -41,12 +41,14 @@ namespace Ahav4ik.Spt.QuestCheckmarksRedux
 
         private void BindPositionSettings()
         {
-            horizontal = Config.Bind("Положение на предмете", "По горизонтали", 0,
-                new ConfigDescription("−100 — к левому краю, +100 — к правому, 0 — штатное положение.",
-                    new AcceptableValueRange<int>(-100, 100)));
-            vertical = Config.Bind("Положение на предмете", "По вертикали", 0,
-                new ConfigDescription("−100 — к нижнему краю, +100 — к верхнему, 0 — штатное положение.",
-                    new AcceptableValueRange<int>(-100, 100)));
+            horizontal = localization.Bind("Положение на предмете", "По горизонтали", "Item badge position", "Horizontal offset", 0,
+                "−100 moves to the left edge, +100 to the right edge, 0 restores the default position.",
+                "−100 — к левому краю, +100 — к правому, 0 — штатное положение.",
+                new AcceptableValueRange<int>(-100, 100));
+            vertical = localization.Bind("Положение на предмете", "По вертикали", "Item badge position", "Vertical offset", 0,
+                "−100 moves to the bottom edge, +100 to the top edge, 0 restores the default position.",
+                "−100 — к нижнему краю, +100 — к верхнему, 0 — штатное положение.",
+                new AcceptableValueRange<int>(-100, 100));
             ReadPositionSettings();
         }
 

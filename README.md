@@ -12,10 +12,11 @@ Redux changes the appearance of checkmarks. All Quests Checkmarks remains respon
 - Independent pack selection for found-in-raid, active quests, future quests (FiR and non-FiR separately), squad, enough items, Collector, and trader quest completion.
 - Original icons available independently for all eight selections.
 - Live changes through F12. No raid restart is needed for configuration changes.
+- English settings by default, with a live English / Русский language selector for sections, labels, tooltips and pack choices.
 - Item checkmark position sliders, constrained to the item rectangle. Both default to zero.
 - Trader completion markers, plus an optional switch for existing FiR markers in current and follow-up quest rewards.
 
-**1.0x always uses the original texture.** Choose a value above 1.0x to see a replacement pack. An individual `Оригинал` selection preserves that icon's original texture at any resolution. The resolution setting changes texture detail, not the size of a mark on screen. Raster enlargement in `Исходная форма` mode cannot recreate lost original detail; the new packs are drawn again at the selected resolution.
+**1.0x always uses the original texture.** Choose a value above 1.0x to see a replacement pack. An individual `Original` / `Оригинал` selection preserves that icon's original texture at any resolution. The resolution setting changes texture detail, not the size of a mark on screen. Raster enlargement in `Original shape` / `Исходная форма` mode cannot recreate lost original detail; the new packs are drawn again at the selected resolution.
 
 ## Requirements and compatibility
 
@@ -40,20 +41,22 @@ Automated checks cover actual Harmony patch targets, AQC 1.4.0 and 1.4.1 status 
 
 ## Configuration
 
-The current F12 labels are Russian:
+Open **F12 → ahav4ik-QuestCheckmarksRedux → 00 General / Общие → Language / Язык**.
+Choose **English** (default) or **Русский**. The mod's sections, option names, descriptions and style/pack choices update without restarting the game or raid. The language is saved for the next launch. This changes only Redux's own settings, not the global ConfigurationManager interface or All Quests Checkmarks.
 
-| F12 section / option | Meaning |
-| --- | --- |
-| `Галочки` / `Разрешение галочек` | Texture resolution, 1.0 to 10.0 |
-| `Галочки` / `Стиль галочек` | New shapes or enlargement of the source shape |
-| `Паки значков` | Separate pack selection for each status |
-| `Положение на предмете` | Horizontal and vertical movement within the item bounds; reset both to 0 for the default position |
-| `Награды у торговцев` / `Подменять значки в наградах` | Optional reward badge replacement; off by default |
+| English F12 section / option | Russian equivalent | Meaning |
+| --- | --- | --- |
+| `Checkmarks` / `Checkmark resolution` | `Галочки` / `Разрешение галочек` | Texture resolution, 1.0 to 10.0 |
+| `Checkmarks` / `Checkmark style` | `Галочки` / `Стиль галочек` | New shapes or enlargement of the source shape |
+| `Icon packs` | `Паки значков` | Separate pack selection for each status |
+| `Item badge position` | `Положение на предмете` | Horizontal and vertical movement within the item bounds; reset both to 0 for the default position |
+| `Trader rewards` / `Replace reward badges` | `Награды у торговцев` / `Подменять значки в наградах` | Optional reward badge replacement; off by default |
 
 `Символы` = Symbols; `Контур` = Outline; `Плашки` = Badges; `Галочка в круге` = Circle Check; `Маленькая галочка` = Small Check; `Оригинал` = Original.
 
 Config: `BepInEx/config/com.ahav4ik.questcheckmarksredux.cfg`.
 On first use, the legacy `local.codex.spt.sharperquestcheckmarks.cfg` is copied if the new config does not exist. An existing Redux config is never overwritten by migration, and the legacy file is retained.
+Upgrading from Redux 1.4.0 preserves the resolution, all eight pack selections, style, position and reward option. Existing Russian section/key names stay unchanged on disk for compatibility; F12 displays the selected language. Style and pack values accept either language and are saved in the selected language. The language setting itself is `[General] Language = English` or `Русский`.
 
 The reward option replaces only existing FiR badges in quest reward views. It does not fabricate quest requirements or guarantee priority over every possible third-party renderer. The available pack colors for AQC item statuses continue to come from AQC's own settings.
 
@@ -67,6 +70,7 @@ Windows with .NET Framework 4.x compiler and a local SPT 4.1.6 installation:
 
 ```powershell
 .\build.ps1 -GamePath 'D:\Games\SPT'
+.\tests\test.ps1 -GamePath 'D:\Games\SPT'
 .\package.ps1
 ```
 
@@ -74,7 +78,9 @@ The build references BepInEx, Harmony and Unity assemblies from your local game.
 
 Plugin GUID: `com.ahav4ik.questcheckmarksredux`.
 Plugin metadata name: `ahav4ik-QuestCheckmarksRedux`.
-Version: **1.4.0** (continuing the private Sharper Quest Checkmarks version sequence).
+Version: **1.5.0**. See `CHANGELOG.md` for changes.
+
+The localization checks use the game's Mono runtime with real BepInEx and ConfigurationManager assemblies, without launching or modifying the game. They cover fresh defaults, upgrading old settings, both languages, dropdown contents, reset values and repeated save/reload cycles. The tests do not replace a visual in-game check.
 
 ## License and credits
 

@@ -15,7 +15,8 @@ namespace Ahav4ik.Spt.QuestCheckmarksRedux
 
         private void BindRewardSettings()
         {
-            rewardOption = Config.Bind("Награды у торговцев", "Подменять значки в наградах", false,
+            rewardOption = localization.Bind("Награды у торговцев", "Подменять значки в наградах", "Trader rewards", "Replace reward badges", false,
+                "Applies the Found in raid pack to existing item badges in current and follow-up quest rewards, after the normal reward view is drawn.",
                 "Применяет выбор «Найдено в рейде» к меткам на предметах из текущих и следующих наград. Подмена срабатывает после штатной отрисовки.");
             applyToRewards = rewardOption.Value;
         }

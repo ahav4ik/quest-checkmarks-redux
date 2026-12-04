@@ -15,14 +15,15 @@ using UnityEngine.Sprites;
 using UnityEngine.UI;
 using Object = UnityEngine.Object;
 
-[assembly: AssemblyVersion("1.4.0.0")]
+[assembly: AssemblyVersion("1.5.0.0")]
 
 namespace Ahav4ik.Spt.QuestCheckmarksRedux
 {
-    [BepInPlugin(Id, "ahav4ik-QuestCheckmarksRedux", "1.4.0")]
+    [BepInPlugin(Id, "ahav4ik-QuestCheckmarksRedux", "1.5.0")]
     [BepInIncompatibility("local.codex.spt.sharperquestcheckmarks")]
     [BepInDependency("com.zgfuedkx.allquestscheckmarks", "1.4.0")]
     [BepInDependency("com.grifm0le.interface11backport", BepInDependency.DependencyFlags.SoftDependency)]
+    [BepInDependency("com.bepis.bepinex.configurationmanager", BepInDependency.DependencyFlags.SoftDependency)]
     [BepInProcess("EscapeFromTarkov.exe")]
     public sealed partial class Plugin : BaseUnityPlugin
     {
@@ -32,6 +33,16 @@ namespace Ahav4ik.Spt.QuestCheckmarksRedux
         private static readonly string[] PackNames =
         {
             "Символы", "Контур", "Плашки", "Галочка в круге", "Маленькая галочка", "Оригинал"
+        };
+        private static readonly string[] EnglishPackNames =
+        {
+            "Symbols", "Outline", "Badges", "Circle Check", "Small Check", "Original"
+        };
+        private static readonly string[] EnglishGlyphSettings =
+        {
+            "01 Found in raid", "02 Active quest", "03 Future quest · found in raid",
+            "04 Future quest · not found in raid", "05 Needed by squad", "06 Enough items",
+            "07 Collector", "08 Completed trader quests"
         };
         private static readonly string[] GlyphSettings =
         {
@@ -50,6 +61,8 @@ namespace Ahav4ik.Spt.QuestCheckmarksRedux
         private readonly Dictionary<GlyphKey, Texture2D> glyphTextures = new Dictionary<GlyphKey, Texture2D>();
         private ConfigEntry<string> resolution;
         private ConfigEntry<string> style;
+        private SettingsLocalization localization;
+        private int languagePending;
         private readonly ConfigEntry<string>[] glyphOptions = new ConfigEntry<string>[GlyphSettings.Length];
         private readonly ArtPack[] glyphPacks = new ArtPack[GlyphSettings.Length];
         private Harmony harmony;
@@ -104,22 +117,11 @@ namespace Ahav4ik.Spt.QuestCheckmarksRedux
             {
                 Logger.LogWarning("Could not import legacy settings: " + error.Message);
             }
-            resolution = Config.Bind("Галочки", "Разрешение галочек", "1.0",
-                new ConfigDescription("1.0 — исходная текстура. До 10.0 — множитель разрешения по каждой стороне. Меняется сразу. Размер значка на экране сохраняется.",
-                    new AcceptableValueList<string>(Choices)));
-            style = Config.Bind("Галочки", "Стиль галочек", RedrawnStyle,
-                new ConfigDescription("Новая геометрия или апскейл исходных галочек. Стиль применяется при разрешении выше 1.0.",
-                    new AcceptableValueList<string>(RedrawnStyle, OriginalStyle)));
-            for (int i = 0; i < glyphOptions.Length; i++)
-            {
-                glyphOptions[i] = Config.Bind("Паки значков", GlyphSettings[i], PackNames[0],
-                    new ConfigDescription("Выбор только для этого статуса. «Оригинал» возвращает исходную текстуру для выбранной метки.",
-                        new AcceptableValueList<string>(PackNames)));
-            }
-            BindPositionSettings();
-            BindRewardSettings();
+            localization = new SettingsLocalization(Config);
+            BindCheckmarkSettings();
+            localization.Language.SettingChanged += LanguageChanged;
             scale = SelectedScale();
-            redraw = style.Value == RedrawnStyle;
+            redraw = IsRedrawnStyle(style.Value);
             UpdatePackChoices();
             harmony = new Harmony(Id);
             try
@@ -139,6 +141,27 @@ namespace Ahav4ik.Spt.QuestCheckmarksRedux
                 harmony.UnpatchSelf();
                 Logger.LogError("Could not enable Quest Checkmarks Redux: " + error);
             }
+        }
+
+        private void BindCheckmarkSettings()
+        {
+            resolution = localization.Bind("Галочки", "Разрешение галочек", "Checkmarks", "Checkmark resolution", "1.0",
+                "1.0 uses the original texture. Up to 10.0 multiplies texture resolution on each axis. Applies immediately without changing the icon's size on screen.",
+                "1.0 — исходная текстура. До 10.0 — множитель разрешения по каждой стороне. Меняется сразу. Размер значка на экране сохраняется.",
+                new AcceptableValueList<string>(Choices));
+            style = localization.BindChoice("Галочки", "Стиль галочек", "Checkmarks", "Checkmark style",
+                new[] { RedrawnStyle, OriginalStyle }, new[] { "New checkmarks", "Original shape" },
+                "New icon geometry or an upscale of the original shape. Applies at resolutions above 1.0.",
+                "Новая геометрия или апскейл исходных галочек. Стиль применяется при разрешении выше 1.0.");
+            for (int i = 0; i < glyphOptions.Length; i++)
+            {
+                glyphOptions[i] = localization.BindChoice("Паки значков", GlyphSettings[i], "Icon packs", EnglishGlyphSettings[i],
+                    PackNames, EnglishPackNames,
+                    "Select a pack for this status only. Original restores the source texture for this checkmark.",
+                    "Выбор только для этого статуса. «Оригинал» возвращает исходную текстуру для выбранной метки.");
+            }
+            BindPositionSettings();
+            BindRewardSettings();
         }
 
         internal static bool MigrateLegacyConfiguration(string destination, string legacy)
@@ -421,10 +444,15 @@ namespace Ahav4ik.Spt.QuestCheckmarksRedux
 
         private void LateUpdate()
         {
+            if (Interlocked.Exchange(ref languagePending, 0) != 0)
+            {
+                localization.ApplyLanguage();
+                RefreshSettingsWindow();
+            }
             if (Interlocked.Exchange(ref pending, 0) != 0)
             {
                 int next = SelectedScale();
-                bool nextStyle = style.Value == RedrawnStyle;
+                bool nextStyle = IsRedrawnStyle(style.Value);
                 bool packsChanged = UpdatePackChoices();
                 bool nextRewards = rewardOption.Value;
                 if (packsChanged || next != scale || nextStyle != redraw || nextRewards != applyToRewards)
@@ -463,7 +491,7 @@ namespace Ahav4ik.Spt.QuestCheckmarksRedux
             bool changed = false;
             for (int i = 0; i < glyphPacks.Length; i++)
             {
-                var next = (ArtPack)Math.Max(0, Array.IndexOf(PackNames, glyphOptions[i].Value));
+                var next = (ArtPack)Math.Max(0, SettingsLocalization.ChoiceIndex(glyphOptions[i].Value, PackNames, EnglishPackNames));
                 changed |= next != glyphPacks[i];
                 glyphPacks[i] = next;
             }
@@ -493,6 +521,7 @@ namespace Ahav4ik.Spt.QuestCheckmarksRedux
 
         private void OnDestroy()
         {
+            if (localization != null) localization.Language.SettingChanged -= LanguageChanged;
             if (resolution != null) resolution.SettingChanged -= ResolutionChanged;
             if (style != null) style.SettingChanged -= ResolutionChanged;
             foreach (ConfigEntry<string> option in glyphOptions)
